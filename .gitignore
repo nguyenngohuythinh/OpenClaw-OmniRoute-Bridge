@@ -10,3 +10,5 @@ tmp
 !.env.example
 *.bak
 *.bridge.lock
+data/
+screenshots/
