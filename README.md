@@ -1,225 +1,160 @@
-# OpenClaw × OmniRoute Bridge
+# OpenClaw × OmniRoute Bridge V3.0 — AI Personal Control Center
 
 <p align="center">
-  <strong>Kết nối AI API và tự động hóa trên máy cá nhân — đơn giản hơn, minh bạch hơn.</strong>
+  <strong>Trung tâm điều khiển AI cá nhân chạy local trên Windows — ưu tiên model miễn phí, minh bạch, bảo mật và dễ sử dụng.</strong>
 </p>
 
 <p align="center">
-  <a href="https://github.com/nguyenngohuythinh/OpenClaw-OmniRoute-Bridge">GitHub Repository</a> ·
+  <a href="https://github.com/nguyenngohuythinh/OpenClaw-OmniRoute-Bridge">Bridge Repository</a> ·
   <a href="https://github.com/nguyenngohuythinh/openclaw">OpenClaw</a> ·
   <a href="https://github.com/nguyenngohuythinh/OmniRoute">OmniRoute</a>
 </p>
 
-**OpenClaw OmniRoute Bridge** là công cụ giao diện web chạy local, giúp cấu hình [OpenClaw](https://github.com/nguyenngohuythinh/openclaw) sử dụng các model được cung cấp thông qua [OmniRoute](https://github.com/nguyenngohuythinh/OmniRoute).
+---
 
-Dự án hướng đến một mục tiêu: xây dựng bộ công cụ AI cá nhân có thể tiếp cận, dễ cài đặt và dễ mở rộng, ưu tiên phần mềm mã nguồn mở cùng các lựa chọn API miễn phí hoặc chi phí thấp.
+## 1. Dự án dùng để làm gì?
 
-> **Lưu ý về chi phí:** OpenClaw, OmniRoute và Bridge là các phần mềm có thể tự triển khai. Điều đó không đồng nghĩa mọi model/API đều miễn phí. Chi phí sử dụng phụ thuộc nhà cung cấp, model, hạn mức miễn phí và lượng token phát sinh. Hãy kiểm tra chính sách và giá của nhà cung cấp trước khi sử dụng.
+**OpenClaw-OmniRoute-Bridge V3.0 (AI Personal Control Center)** là bảng điều khiển web chạy hoàn toàn trên máy cá nhân (`http://localhost:3000`, chỉ bind `127.0.0.1`), giúp bạn:
+
+- Kết nối **OmniRoute** (`http://localhost:20128/v1`) và lấy API Key trực tiếp từ **OmniRoute API Manager**.
+- Khám phá danh sách model từ `GET /v1/models`, lọc model miễn phí đã xác minh metadata và sử dụng chế độ **`auto:free` (Strict Free Mode)** không tự động fallback sang model trả phí.
+- Quản lý và điều khiển **OpenClaw Gateway** (Start / Stop / Restart / Refresh, PID, Port, CLI Version, Uptime, Live Logs có redaction, Backup & Rollback cấu hình an toàn).
+- Trò chuyện trực tiếp với AI qua **AI Chat Workspace** (SSE streaming, Markdown an toàn chống XSS, lưu lịch sử cục bộ, export JSON/Markdown).
+- Quản lý **Agent Workspace** dựa trên OpenClaw CLI thực tế kèm hộp thoại xác nhận quyền trước các hành động nhạy cảm.
+- Theo dõi **Usage & Cost** minh bạch (chỉ hiển thị số liệu thực tế; hiển thị `Not Available` nếu API không cung cấp).
+- Làm việc thoải mái với giao diện **Dark Mode (mặc định) / Light Mode / System Theme** responsive trên Desktop & Mobile.
+
+> **Lưu ý về chi phí:** OpenClaw, OmniRoute và Bridge là phần mềm tự triển khai chạy local. Một số model qua OmniRoute có thể tính phí hoặc giới hạn quota miễn phí. Bridge bật mặc định **Strict Free Mode** để chặn gọi nhầm model trả phí hoặc chưa xác minh giá.
 
 ---
 
-## ✨ Vì sao dự án này tồn tại?
+## 2. Cách cài đặt
 
-Việc kết nối một agent AI với nhiều model thường yêu cầu chỉnh sửa cấu hình, endpoint và thông tin xác thực thủ công. Bridge gom các bước thiết lập thường gặp vào một giao diện tiếng Việt dễ sử dụng.
+### Yêu cầu hệ thống
+- Windows 10 / 11 (hỗ trợ đầy đủ PowerShell và CMD).
+- Node.js 22+ (khuyến nghị Node.js 24).
+- npm (`npm.cmd` nếu PowerShell Execution Policy chặn `.ps1`).
+- Git, OpenClaw CLI (`openclaw.cmd`) và OmniRoute.
 
-Dự án là lớp kết nối cấu hình, không phải một model AI mới và cũng không thay thế OpenClaw hoặc OmniRoute.
-
-## 🧩 Hệ sinh thái
-
-| Thành phần | Vai trò |
-| --- | --- |
-| [OpenClaw](https://github.com/nguyenngohuythinh/openclaw) | Agent AI thực hiện hội thoại, sử dụng công cụ và tự động hóa tác vụ |
-| [OmniRoute](https://github.com/nguyenngohuythinh/OmniRoute) | Lớp định tuyến/gateway để OpenClaw truy cập các model thông qua API tương thích |
-| **OpenClaw OmniRoute Bridge** | Giao diện local hỗ trợ kiểm tra kết nối, xem model và áp dụng cấu hình |
-
-Luồng hoạt động tổng quát:
-
-```text
-Người dùng
-   │
-   ▼
-OpenClaw (AI Agent)
-   │
-   ▼
-OmniRoute (API Gateway / Router)
-   │
-   ├── Model / Provider A
-   ├── Model / Provider B
-   └── Model / Provider khác
-```
-
-Bridge hỗ trợ thiết lập kết nối và cấu hình; các yêu cầu AI khi vận hành đi theo luồng OpenClaw → OmniRoute → nhà cung cấp model.
-
-## 🚀 Tính năng
-
-- **Giao diện tiếng Việt:** thao tác cấu hình trực quan.
-- **Kiểm tra kết nối OmniRoute:** xác thực endpoint và API key.
-- **Khám phá model:** lấy danh sách model khả dụng từ OmniRoute.
-- **Chọn model:** lựa chọn model muốn sử dụng trong OpenClaw.
-- **Áp dụng cấu hình:** hỗ trợ cập nhật provider/model cho OpenClaw.
-- **Sao lưu cấu hình:** tạo bản sao lưu trước khi thay đổi để thuận tiện khôi phục.
-- **Hạn chế lộ thông tin nhạy cảm:** che API key trên giao diện và tránh ghi key vào log theo thiết kế hiện tại.
-
-## 🖥️ Yêu cầu hệ thống
-
-- Windows 10/11 (mục tiêu hỗ trợ chính).
-- Node.js 22 trở lên (OpenClaw/OmniRoute có thể yêu cầu phiên bản mới hơn).
-- npm.
-- Git (nếu cài đặt bằng cách clone repository).
-- OpenClaw đã được cài đặt.
-- OmniRoute đang chạy và có ít nhất một provider/model được cấu hình.
-
-Mặc định OmniRoute thường được truy cập tại `http://127.0.0.1:20128`. Hãy dùng đúng địa chỉ và API key theo cấu hình thực tế của bạn.
-
-## 📦 Cài đặt
-
-Mở PowerShell hoặc Terminal:
+### Cài đặt nhanh
+Mở PowerShell hoặc Command Prompt:
 
 ```powershell
 git clone https://github.com/nguyenngohuythinh/OpenClaw-OmniRoute-Bridge.git
 cd OpenClaw-OmniRoute-Bridge
-npm install
-npm run build
-npm start
-```
-
-Sau khi ứng dụng khởi động, mở:
-
-**http://localhost:3000**
-
-Bridge chỉ bind `127.0.0.1`; không mở ra mạng LAN.
-
-### Nếu PowerShell báo lỗi npm.ps1
-
-Một số máy Windows chặn script PowerShell theo Execution Policy. Có thể gọi trực tiếp file CMD của npm:
-
-```powershell
-npm.cmd install
+npm.cmd ci
 npm.cmd run build
 npm.cmd start
 ```
 
-Cách này không cần thay đổi Execution Policy của hệ thống.
+Sau khi khởi động, truy cập: **http://localhost:3000**
 
-## ⚙️ Cấu hình và sử dụng
-
-1. Khởi động OmniRoute và bảo đảm provider/model mong muốn đã sẵn sàng.
-2. Khởi động Bridge theo hướng dẫn cài đặt.
-3. Mở `http://localhost:3000`.
-4. Nhập Base URL của OmniRoute (mặc định: `http://127.0.0.1:20128`, tùy giao diện có thể yêu cầu endpoint API).
-5. Nhập API key của OmniRoute.
-6. Chọn chức năng kiểm tra kết nối và tải danh sách model.
-7. Chọn model phù hợp rồi áp dụng cấu hình OpenClaw.
-8. Kiểm tra lại model/provider trong OpenClaw và thử một yêu cầu đơn giản.
-
-**Phân biệt hai loại khóa:**
-
-- **OmniRoute API key:** dùng để OpenClaw/Bridge xác thực khi gọi API qua OmniRoute.
-- **OpenClaw Gateway token:** dùng để xác thực Dashboard với Gateway; không phải API key của model.
-
-Tên trường và định dạng cấu hình có thể thay đổi theo phiên bản OpenClaw, OmniRoute và Bridge. Nếu gặp lỗi, hãy kiểm tra log ứng dụng và cấu hình hiện tại trước khi thử ghi đè.
-
-## 🔐 Bảo mật và quyền riêng tư
-
-- Chỉ chạy giao diện trên máy tin cậy; không công khai cổng local ra Internet nếu chưa có lớp bảo vệ phù hợp.
-- Không chia sẻ API key, Gateway token hoặc file cấu hình có chứa thông tin xác thực.
-- Không commit `.env`, token, mật khẩu hoặc dữ liệu cá nhân lên Git.
-- Giữ lại bản sao lưu trước khi thay đổi cấu hình.
-- Thu hồi và tạo lại key nếu nghi ngờ key đã bị lộ.
-- Kiểm tra nội dung mã nguồn và quyền truy cập trước khi chạy trên máy quan trọng.
-
-## OpenClaw Control Center — nhánh `feature/openclaw-control-center`
-
-Dashboard tập trung vào runtime OpenClaw: cards trạng thái, PID/port/version/model/config path, Start/Stop/Restart có loading và timeout, logs có nguồn/tự cuộn/tự làm mới, health polling 7 giây và giảm còn 45 giây khi tab ẩn. Thông báo lỗi dễ hiểu có phần chi tiết mã kỹ thuật. Tích hợp OmniRoute Phase 1 vẫn giữ nguyên trong Connections; chưa có Chat.
-
-Xem [hướng dẫn và kiểm chứng Control Center](docs/OPENCLAW-CONTROL-CENTER.md). Nhánh kế thừa Phase 1; PR mới dựa vào `feature/v2-foundation` trong khi PR Foundation chưa merge. Cần kiểm thử thực tế Gateway service trên Windows trước nghiệm thu.
-
-## V2 Foundation — nhánh `feature/v2-foundation`
-
-Phase 1 đã bổ sung system health, CLI/runtime detection, cấu hình đã validate, Start/Stop/Restart và logs. Chưa triển khai chat/agents/tasks. Phép thử model hiện tại gọi OmniRoute trực tiếp để chẩn đoán API; đây không phải chat với OpenClaw.
-
-- `GET /api/system/health`: trạng thái Bridge, OpenClaw và catalog OmniRoute.
-- `GET /api/openclaw/status`: CLI/version, running, reachable, PID, đường dẫn config và model hiện tại. `running: null` nghĩa là chưa xác định được.
-- `POST /api/openclaw/start`, `/stop`, `/restart`: dùng Gateway service chính thức của OpenClaw; thao tác đồng thời trả `OPENCLAW_BUSY`.
-- `GET /api/openclaw/logs?lines=100`: tối đa 500 dòng, bounded output và redaction. Nếu CLI logs không hoạt động, trả operation logs của Bridge cùng `source`/`code`.
-- Giữ `POST /api/omniroute/check`, `/test`, `POST /api/openclaw/configure`.
-
-Luồng UI: nhập origin hoặc `/v1` và API key → kiểm tra catalog → chọn model → áp dụng cấu hình → restart nếu cần. Checkbox restart là tùy chọn. Model phải xuất hiện trong catalog; điều này chưa đảm bảo provider có thể inference. Models API có thể cho truy cập không xác thực, vì vậy `apiKeyStatus: not_verified` là có chủ ý. Phép thử model có thể phát sinh phí.
-
-Bridge lấy đường dẫn config từ `openclaw config file --json`, hỗ trợ profile/environment của CLI. Ghi `models.providers.omniroute` và `agents.defaults.model.primary`, giữ provider khác/fallback/model allowlist. Backup nguyên bản được tạo trước khi thay thế; CLI validate candidate và file đích, rollback khi validation thất bại. File JSON5 sẽ được chuẩn hóa thành JSON. Config có `$include` hoặc symlink được từ chối để tránh ghi sai nguồn. Không tự chuyển file `config.json` cũ sang `openclaw.json`.
-
-Nếu chưa có OpenClaw config/service, chuẩn bị một lần bằng CLI chính thức:
-
-```powershell
-openclaw onboard
-openclaw gateway install
-```
-
-Bridge không tự cài service, không dùng ExecutionPolicy hệ thống và không kill mọi tiến trình Node. Nếu được báo operation chưa xác nhận, kiểm tra trạng thái trước khi thử lại.
-
-Cấu hình Bridge bằng biến môi trường (xem `.env.example`; ứng dụng không tự load `.env`): `PORT`, `OPENCLAW_COMMAND`, `OMNIROUTE_BASE_URL`, `OMNIROUTE_API_KEY`. Các biến `OPENCLAW_PROFILE`, `OPENCLAW_STATE_DIR`, `OPENCLAW_CONFIG_PATH` được chuyển nguyên cho CLI. API key nhập trong UI chỉ giữ trong RAM của Bridge cho lần kết nối, và trong config OpenClaw khi Apply. Không dùng localStorage hoặc render lại key.
-
-```powershell
-$env:OPENCLAW_COMMAND = "C:\Users\YOUR_USER\AppData\Roaming\npm\openclaw.cmd"
-$env:OMNIROUTE_BASE_URL = "http://127.0.0.1:20128"
-npm.cmd start
-```
-
-Chạy `npm test` để kiểm tra fixture integration; [audit và kế hoạch](docs/V2-FOUNDATION-AUDIT.md), [runbook và giới hạn kiểm chứng](docs/V2-VALIDATION.md). Windows cần chạy thêm kiểm tra thực tế service/permissions, không thể kết luận từ fixture Linux.
-
-## 🗺️ Định hướng phát triển
-
-Dự án hướng đến trở thành một **bảng điều khiển cài đặt và quản lý kết nối AI local-first** cho người dùng OpenClaw và OmniRoute.
-
-Các hướng phát triển dự kiến (không phải tính năng đã hoàn thành):
-
-### Giai đoạn 1 — Kết nối ổn định
-- Hoàn thiện quy trình kiểm tra endpoint, API key và model.
-- Cải thiện xử lý lỗi, thông báo và hướng dẫn khắc phục.
-- Tăng độ an toàn khi đọc/ghi cấu hình và khôi phục backup.
-
-### Giai đoạn 2 — Quản lý model thông minh
-- Hiển thị thông tin model và provider rõ ràng hơn.
-- Hỗ trợ chọn model mặc định và cấu hình model dự phòng nếu các nền tảng hỗ trợ.
-- Hỗ trợ kiểm tra tình trạng kết nối và phản hồi API.
-
-### Giai đoạn 3 — Tối ưu chi phí
-- Hỗ trợ người dùng nhận biết lựa chọn model miễn phí, có hạn mức miễn phí hoặc chi phí thấp.
-- Bổ sung thông tin sử dụng/chi phí khi API cung cấp dữ liệu tương ứng.
-- Gợi ý model theo nhu cầu: tốc độ, chất lượng, tác vụ agent và ngân sách.
-
-### Giai đoạn 4 — Trung tâm tự động hóa cá nhân
-- Hướng dẫn tích hợp các công cụ và workflow của OpenClaw.
-- Hỗ trợ cấu hình các tác vụ tự động hóa phổ biến.
-- Xây dựng tài liệu thực hành để người mới có thể tự triển khai hệ sinh thái AI của mình.
-
-Lộ trình có thể thay đổi theo phản hồi cộng đồng, khả năng tương thích và giới hạn của các dự án nền tảng.
-
-## 🧑‍💻 Công nghệ
-
-Theo cấu trúc hiện tại của dự án:
-
-- **Runtime:** Node.js
-- **Backend:** Express, TypeScript
-- **Frontend:** EJS, CSS
-- **Tích hợp:** OmniRoute API và file cấu hình OpenClaw
-
-## 🤝 Đóng góp
-
-Mọi góp ý, báo lỗi và đề xuất tính năng đều được hoan nghênh.
-
-- Báo lỗi / đề xuất: [GitHub Issues](https://github.com/nguyenngohuythinh/OpenClaw-OmniRoute-Bridge/issues)
-- Mã nguồn: [OpenClaw-OmniRoute-Bridge](https://github.com/nguyenngohuythinh/OpenClaw-OmniRoute-Bridge)
-
-Khi gửi issue, vui lòng cung cấp hệ điều hành, phiên bản Node.js, phiên bản OpenClaw/OmniRoute, bước tái hiện và thông báo lỗi đã loại bỏ API key/token.
-
-## 📄 Giấy phép
-
-Dự án sử dụng **ISC License**. Xem file [LICENSE](./LICENSE) để biết điều khoản.
+*(Dùng `npm.cmd` giúp chạy ổn định trên Windows mà không cần thay đổi Windows PowerShell Execution Policy. Xem thêm [docs/INSTALLATION.md](docs/INSTALLATION.md).)*
 
 ---
 
-<p align="center">
-  <strong>Open source tools. Flexible AI models. Practical automation.</strong><br/>
-  Xây dựng hệ sinh thái AI cá nhân dễ tiếp cận — bắt đầu từ những công cụ mở.
-</p>
+## 3. Cách khởi động OmniRoute
+
+1. Khởi động dịch vụ **OmniRoute** trên máy local theo tài liệu dự án [OmniRoute](https://github.com/nguyenngohuythinh/OmniRoute).
+2. Địa chỉ mặc định của OmniRoute:
+   - Trang quản trị: `http://localhost:20128`
+   - API Endpoint: `http://localhost:20128/v1`
+   - API Manager: `http://localhost:20128/dashboard/api-manager`
+3. Trong Bridge, thẻ **OmniRoute** ở mục **Overview** sẽ hiển thị `Online` khi OmniRoute đã sẵn sàng.
+
+---
+
+## 4. Cách lấy API Key
+
+1. Mở mục **Connections** trên Bridge (hoặc bấm **Lấy API Key** ngay ở mục **Overview**).
+2. Bấm nút **Lấy API Key** bên cạnh ô nhập OmniRoute API Key — trình duyệt sẽ mở trực tiếp `http://localhost:20128/dashboard/api-manager` trong một **tab mới** (không làm mất dữ liệu bạn đang nhập).
+3. Tạo hoặc sao chép khóa API trong OmniRoute API Manager.
+4. Quay lại Bridge, bấm nút **📋 Dán** (hoặc dán bằng `Ctrl+V`), kiểm tra phản hồi định dạng hợp lệ rồi bấm **Kiểm tra kết nối & tải model**.
+
+**Phân biệt hai loại khóa:**
+- **OmniRoute API Key:** dùng để Bridge và OpenClaw gọi API qua OmniRoute.
+- **OpenClaw Gateway Token:** dùng để xác thực OpenClaw Control UI với Gateway (`ws://127.0.0.1:18789`) — **không** nhập vào ô OmniRoute API Key.
+
+---
+
+## 5. Cách chọn `auto:free`
+
+1. Sau khi kết nối OmniRoute thành công, chuyển sang mục **OmniRoute Models**.
+2. Ở nhóm **1. Automatic Routing**, chọn **`auto:free`**.
+3. Bridge kiểm tra theo thứ tự nghiêm ngặt:
+   - Native alias `auto:free` được OmniRoute xác minh miễn phí;
+   - Combo chỉ gồm các model miễn phí đã xác minh;
+   - Model miễn phí đầu tiên đã được xác minh từ metadata của OmniRoute.
+4. Bridge hiển thị rõ ánh xạ thực tế (`auto:free → <model>`). Nếu phiên bản OmniRoute hiện tại chưa có model/combo nào được xác minh miễn phí, Bridge sẽ đánh dấu **`auto:free` chưa khả dụng** kèm hướng dẫn cấu hình — tuyệt đối không ghi model ID giả và không tự chuyển sang model trả phí.
+
+---
+
+## 6. Cách cấu hình OpenClaw
+
+1. Nếu chưa khởi tạo OpenClaw lần đầu, chạy trong PowerShell:
+   ```powershell
+   openclaw.cmd onboard
+   openclaw.cmd gateway install
+   ```
+2. Trong Bridge (**Connections** hoặc **OmniRoute Models**), chọn model mong muốn (khuyến nghị `auto:free` hoặc model có nhãn `Free`).
+3. Bấm **Áp dụng cấu hình OpenClaw** (tùy chọn tick *Restart OpenClaw sau khi áp dụng*).
+4. Bridge tự động:
+   - Lấy đúng đường dẫn config qua `openclaw config file --json`;
+   - Tạo bản sao lưu nguyên vẹn (`.bak`) trước khi thay đổi;
+   - Validate cấu hình nháp bằng `openclaw config validate --json`;
+   - Thay thế nguyên tử, validate lại và **tự động rollback** nếu có lỗi;
+   - Bảo toàn các provider/fallback không liên quan.
+5. Bạn có thể xem danh sách và khôi phục bản sao lưu an toàn tại mục **OpenClaw Control Center**.
+
+---
+
+## 7. Cách sử dụng AI Chat
+
+1. Mở mục **AI Chat** trên thanh điều hướng.
+2. Bấm **+ Mới** để tạo hội thoại (hoặc chọn lại hội thoại cũ — lịch sử tự động khôi phục sau khi khởi động lại Bridge).
+3. Chọn model (`auto:free` hoặc model từ danh mục OmniRoute).
+4. Nhập prompt và nhấn `Enter` (`Shift+Enter` để xuống dòng):
+   - Hỗ trợ streaming SSE theo thời gian thực và nút **Dừng (Stop)**;
+   - Render Markdown an toàn (chống XSS), hỗ trợ code block có nút **Sao chép**;
+   - Hỗ trợ **Sao chép phản hồi**, **Tạo lại (Regenerate)**, **Đổi tên**, **Xóa** và **Export Markdown/JSON**.
+
+---
+
+## 8. Cách sử dụng Agent Workspace
+
+1. Mở mục **Agent Workspace** để xem danh sách agent thực tế từ `openclaw agents list --json` và trạng thái automations/cron.
+2. Chọn agent, nhập yêu cầu tác vụ (và tùy chọn model override hoặc `--local`), sau đó bấm **Run Task**.
+3. Nếu tác vụ chứa dấu hiệu nhạy cảm (xóa file, ghi đè dữ liệu, chạy lệnh hệ thống, gửi dữ liệu ra ngoài, đổi cấu hình, dùng model trả phí), Bridge bắt buộc mở **hộp thoại xác nhận quyền** trước khi chạy.
+4. Theo dõi kết quả, log tác vụ hoặc bấm **Dừng** khi tác vụ đang chạy.
+
+---
+
+## 9. Cách chuyển Dark Mode
+
+- Mặc định Bridge mở bằng **Dark Mode** trong lần truy cập đầu tiên.
+- Bấm nút chuyển **Dark / Light / System** ngay trên thanh điều hướng phía trên (hoặc trong mục **Settings**).
+- Lựa chọn giao diện được lưu trong `localStorage` (chỉ lưu tên theme, không chứa bất kỳ thông tin xác thực nào) và giữ nguyên sau khi tải lại trang.
+
+---
+
+## 10. Xử lý lỗi và bảo vệ thông tin xác thực
+
+### Bảo mật thiết kế sẵn
+- Chỉ bind `127.0.0.1`, chặn DNS rebinding (`Host` check), chặn Cross-Origin / `Sec-Fetch-Site: cross-site` trên mọi API và chặn yêu cầu ghi không phải `application/json`.
+- **OmniRoute API Key** chỉ tồn tại trong ô nhập mật khẩu trình duyệt và bộ nhớ RAM của phiên Bridge (hoặc file cấu hình OpenClaw khi bạn chủ động bấm Áp dụng). Không lưu vào `localStorage`, `sessionStorage`, URL, lịch sử chat hay log.
+- Mọi Runtime Logs và kết quả tác vụ đều đi qua bộ lọc `redact()` che giấu API key, Gateway token, `Bearer`/`Basic`, URL credentials và Private Key.
+
+### Xử lý sự cố thường gặp
+Xem hướng dẫn chi tiết tại [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) và hướng dẫn người dùng tại [docs/USER_GUIDE.md](docs/USER_GUIDE.md).
+
+---
+
+## Tài liệu dự án
+- [Hướng dẫn cài đặt (Installation Guide)](docs/INSTALLATION.md)
+- [Hướng dẫn sử dụng (User Guide)](docs/USER_GUIDE.md)
+- [Xử lý sự cố (Troubleshooting Guide)](docs/TROUBLESHOOTING.md)
+- [Kiến trúc hệ thống (Architecture)](docs/ARCHITECTURE.md)
+- [Lộ trình phát triển (Roadmap)](docs/ROADMAP.md)
+- [Quyết định kỹ thuật (Decisions)](docs/DECISIONS.md)
+- [Báo cáo kiểm thử (Test Report)](docs/TEST_REPORT.md)
+- [Lịch sử thay đổi (Changelog)](CHANGELOG.md)
