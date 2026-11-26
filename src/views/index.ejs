@@ -1,67 +1,658 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OpenClaw Control Center — Bridge</title>
-  <link rel="stylesheet" href="/css/style.css"><script type="module" src="/js/dashboard.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenClaw × OmniRoute Bridge V3 — AI Personal Control Center</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <script src="/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/dashboard.js"></script>
 </head>
 <body>
-<aside class="sidebar">
-  <a class="brand" href="#overview"><span class="brand-icon">OC</span><span>OpenClaw <small>CONTROL CENTER</small></span></a>
-  <div class="nav-label">WORKSPACE</div>
-  <nav aria-label="Điều hướng"><a class="nav-item" href="#overview">◫ <span>Tổng quan</span></a><a class="nav-item" href="#runtime">▷ <span>Runtime</span></a><a class="nav-item" href="#logs-panel">≡ <span>Logs</span></a><a class="nav-item" href="#connections">⇄ <span>Connections</span></a></nav>
-  <div class="sidebar-footer"><span class="local-dot"></span> Local workspace<small>OpenClaw × Bridge</small></div>
-</aside>
-<main class="workspace" id="overview">
-  <header class="page-header"><div><p class="eyebrow">YOUR LOCAL AI WORKSPACE</p><h1>OpenClaw Control Center</h1><p class="subtitle">Điều khiển Gateway và theo dõi OpenClaw trên máy của bạn.</p></div><span class="local-badge">● Local only</span></header>
-  <section aria-labelledby="health-title">
-    <div class="section-heading"><h2 id="health-title">System health</h2><div class="health-toolbar"><span id="last-updated">Chưa cập nhật</span><button id="refresh" class="button secondary small" type="button">↻ Làm mới</button></div></div>
-    <div class="status-grid" id="system-health" aria-live="polite">
-      <article class="status-card"><div class="card-label">Bridge <span class="card-icon">◈</span></div><strong id="bridge-state">Đang kiểm tra</strong><span id="bridge-version" class="muted">Local server</span></article>
-      <article class="status-card"><div class="card-label">OpenClaw <span class="card-icon">◇</span></div><strong id="openclaw-state">Đang kiểm tra</strong><span id="openclaw-version" class="muted">CLI chưa xác định</span></article>
-      <article class="status-card"><div class="card-label">Gateway <span class="card-icon">⇄</span></div><strong id="gateway-state">Đang kiểm tra</strong><span id="gateway-port" class="muted">Port —</span></article>
-      <article class="status-card"><div class="card-label">Runtime <span class="card-icon">▷</span></div><strong id="runtime-state">Đang kiểm tra</strong><span id="runtime-pid" class="muted">PID —</span></article>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+    <a class="brand" href="#overview" data-nav="overview">
+      <span class="brand-icon">OC</span>
+      <span>OpenClaw Bridge <small>AI CONTROL CENTER V3</small></span>
+    </a>
+
+    <div class="nav-group-label">Điều khiển</div>
+    <nav class="sidebar-nav">
+      <button type="button" class="nav-item active" data-nav="overview"><span class="nav-icon">◫</span><span>Overview</span></button>
+      <button type="button" class="nav-item" data-nav="connections"><span class="nav-icon">⇄</span><span>Connections</span></button>
+      <button type="button" class="nav-item" data-nav="control-center"><span class="nav-icon">▷</span><span>OpenClaw Control Center</span></button>
+      <button type="button" class="nav-item" data-nav="models"><span class="nav-icon">◈</span><span>OmniRoute Models</span><span class="nav-badge" id="nav-free-badge">Free</span></button>
+
+      <div class="nav-group-label">Không gian làm việc</div>
+      <button type="button" class="nav-item" data-nav="chat"><span class="nav-icon">💬</span><span>AI Chat</span></button>
+      <button type="button" class="nav-item" data-nav="agents"><span class="nav-icon">⚙</span><span>Agent Workspace</span></button>
+      <button type="button" class="nav-item" data-nav="usage"><span class="nav-icon">◔</span><span>Usage &amp; Cost</span></button>
+
+      <div class="nav-group-label">Hệ thống</div>
+      <button type="button" class="nav-item" data-nav="logs"><span class="nav-icon">≡</span><span>Logs</span></button>
+      <button type="button" class="nav-item" data-nav="settings"><span class="nav-icon">⚡</span><span>Settings</span></button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><span class="local-dot"></span> Local-only (127.0.0.1)</div>
+      <small>Bridge v<%= bridgeVersion %> · Strict Free Ready</small>
     </div>
-    <div id="health-message" class="notice" role="status">Đang đọc trạng thái OpenClaw…</div>
-    <details id="health-details" class="technical" hidden><summary>Chi tiết kỹ thuật</summary><code id="health-code"></code></details>
-    <p class="polling-note">Tự cập nhật khoảng 7 giây · Giảm tần suất khi tab ẩn.</p>
-  </section>
-  <section class="panel" id="runtime" aria-labelledby="runtime-title">
-    <div class="section-heading"><div><p class="eyebrow">RUNTIME CONTROL</p><h2 id="runtime-title">OpenClaw Gateway</h2></div><span id="runtime-badge" class="pill">Đang kiểm tra</span></div>
-    <dl class="runtime-metrics"><div><dt>PROCESS ID</dt><dd id="detail-pid">—</dd></div><div><dt>GATEWAY PORT</dt><dd id="detail-port">—</dd></div><div><dt>CLI VERSION</dt><dd id="detail-version">—</dd></div><div><dt>CURRENT MODEL</dt><dd id="detail-model">—</dd></div></dl>
-    <div class="config-path"><span>CONFIG PATH</span><code id="config-path">Chưa xác định</code></div>
-    <div class="runtime-footer"><div class="actions"><button class="button primary" data-runtime="start" type="button">▷ Start OpenClaw</button><button class="button secondary" data-runtime="restart" type="button">↻ Restart</button><button class="button danger" data-runtime="stop" type="button">□ Stop</button></div><span class="muted">Gateway service · Windows 10 / 11</span></div>
-    <div id="runtime-status" class="action-status" role="status" aria-live="polite"></div>
-    <details id="runtime-details" class="technical" hidden><summary>Chi tiết kỹ thuật</summary><code id="runtime-code"></code></details>
-    <details class="setup-help"><summary>Hướng dẫn khi chưa có Gateway service</summary><p>Cài OpenClaw và tạo cấu hình bằng <code>openclaw onboard</code>, sau đó cài service bằng <code>openclaw gateway install</code>. Bridge sử dụng service do OpenClaw quản lý.</p></details>
-  </section>
-  <section class="panel logs-panel" id="logs-panel" aria-labelledby="logs-title">
-    <div class="section-heading"><div><p class="eyebrow">OBSERVABILITY</p><h2 id="logs-title">Runtime logs <span id="log-source" class="pill">Chưa tải</span></h2></div><span id="log-updated" class="muted">Chưa cập nhật</span></div>
-    <div class="log-toolbar"><label for="log-lines">Số dòng <input id="log-lines" type="number" min="1" max="500" value="100"></label><label class="checkbox"><input id="log-autoscroll" type="checkbox" checked> Tự cuộn xuống</label><label class="checkbox"><input id="log-auto-refresh" type="checkbox"> Tự làm mới</label><button id="logs" class="button secondary small" type="button">↻ Làm mới logs</button></div>
-    <div id="log-status" role="status" class="muted">Tải tối đa 500 dòng. Thông tin xác thực được che trước khi gửi đến trình duyệt.</div>
-    <details id="log-details" class="technical" hidden><summary>Chi tiết kỹ thuật</summary><code id="log-code"></code></details>
-    <pre id="log-output" class="terminal" tabindex="0" aria-label="Nội dung runtime logs">Chọn “Làm mới logs” để đọc log OpenClaw.</pre>
-  </section>
-  <details class="panel connections" id="connections"><summary><span>⇄ Connections</span><span class="muted">OmniRoute · Phase 1</span></summary><p class="muted">Các thao tác kết nối và cấu hình hiện có.</p>
-  <section class="section"><h2>Kết nối OmniRoute</h2>
-    <form id="omni-form">
-      <div class="form-group"><label for="baseUrl">Base URL</label><input type="url" id="baseUrl" value="<%= defaultBaseUrl %>" required></div>
-      <div class="form-group"><label for="apiKey">OmniRoute API key</label><input type="password" id="apiKey" autocomplete="off" placeholder="Nhập API key" required></div>
-      <button id="check" type="submit">Kiểm tra kết nối & tải model</button>
-    </form>
-    <p id="connection-status" class="status" aria-live="polite"></p>
-  </section>
-  <section class="section" id="model-section" hidden><h2>Model & cấu hình OpenClaw</h2>
-    <div class="form-group"><label for="model-select">Model</label><select id="model-select"></select></div>
-    <label class="checkbox"><input id="restart-after" type="checkbox"> Restart OpenClaw sau khi áp dụng</label>
-    <button id="configure" type="button">Áp dụng cấu hình</button>
-    <p id="config-status" aria-live="polite"></p>
-    <details><summary>Kiểm tra model trực tiếp qua OmniRoute</summary>
-      <p>Đây là phép thử API riêng, có thể phát sinh phí. Chat qua OpenClaw sẽ được bổ sung ở Phase 3.</p>
-      <label for="chat-prompt">Prompt kiểm tra</label><input type="text" id="chat-prompt" placeholder="Nhập nội dung test…">
-      <button id="test" type="button">Gửi phép thử model</button><pre id="chat-result" aria-live="polite"></pre>
-    </details>
-  </section>
-  </details>
-  <footer class="page-footer">OpenClaw OmniRoute Bridge <span>Connect. Run. Monitor.</span></footer>
-</main></body></html>
+  </aside>
+  <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Mở menu điều hướng" aria-expanded="false">☰</button>
+        <div class="topbar-title-group">
+          <h1 class="topbar-title" id="topbar-title">Overview</h1>
+          <p class="topbar-sub" id="topbar-sub">AI Personal Control Center — Local-first trên Windows</p>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <span class="badge badge-free" id="strict-free-pill" title="Strict Free Mode bảo vệ không tự chuyển sang model trả phí">🛡 Strict Free: ON</span>
+        <div class="theme-switcher" role="group" aria-label="Chế độ giao diện">
+          <button type="button" class="theme-btn" data-theme-set="dark" title="Giao diện tối (Dark)">☾ <span>Dark</span></button>
+          <button type="button" class="theme-btn" data-theme-set="light" title="Giao diện sáng (Light)">☀ <span>Light</span></button>
+          <button type="button" class="theme-btn" data-theme-set="system" title="Theo hệ điều hành (System)">◐ <span>System</span></button>
+        </div>
+        <button id="refresh" class="button secondary small" type="button">↻ Làm mới</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- ==================== 1. OVERVIEW ==================== -->
+      <section class="view-section active" id="view-overview" aria-labelledby="health-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">SYSTEM HEALTH</p>
+            <h2 id="health-title">System health</h2>
+          </div>
+          <div class="actions">
+            <span id="last-updated" class="muted small-text">Chưa cập nhật</span>
+          </div>
+        </div>
+
+        <div class="status-grid" id="system-health" aria-live="polite">
+          <article class="status-card">
+            <div class="card-top"><span>Bridge</span><span id="badge-bridge" class="badge badge-unknown">Unknown</span></div>
+            <strong id="bridge-state">Đang kiểm tra</strong>
+            <span id="bridge-version" class="muted small-text">Local server</span>
+          </article>
+          <article class="status-card">
+            <div class="card-top"><span>OpenClaw CLI</span><span id="badge-openclaw" class="badge badge-unknown">Unknown</span></div>
+            <strong id="openclaw-state">Đang kiểm tra</strong>
+            <span id="openclaw-version" class="muted small-text">CLI chưa xác định</span>
+          </article>
+          <article class="status-card">
+            <div class="card-top"><span>OpenClaw Gateway</span><span id="badge-gateway" class="badge badge-unknown">Unknown</span></div>
+            <strong id="gateway-state">Đang kiểm tra</strong>
+            <span id="gateway-port" class="muted small-text">Port —</span>
+          </article>
+          <article class="status-card">
+            <div class="card-top"><span>OmniRoute</span><span id="badge-omniroute" class="badge badge-unknown">Unknown</span></div>
+            <strong id="omniroute-state">Đang kiểm tra</strong>
+            <span id="omniroute-url" class="muted small-text"><%= defaultBaseUrl %></span>
+          </article>
+          <article class="status-card">
+            <div class="card-top"><span>API Connection</span><span id="badge-api" class="badge badge-unknown">Unknown</span></div>
+            <strong id="api-state">Chưa kết nối</strong>
+            <span id="api-meta" class="muted small-text">Nhập API Key ở mục Connections</span>
+          </article>
+          <article class="status-card">
+            <div class="card-top"><span>Active Model</span><span id="badge-model" class="badge badge-unknown">Unknown</span></div>
+            <strong id="active-model-state">—</strong>
+            <span id="active-model-meta" class="muted small-text">Cấu hình hiện tại của OpenClaw</span>
+          </article>
+        </div>
+
+        <div id="health-message" class="notice" role="status">Đang đọc trạng thái hệ thống…</div>
+        <details id="health-details" class="technical" hidden><summary>Chi tiết kỹ thuật</summary><code id="health-code"></code></details>
+        <p class="muted small-text" style="margin-top:10px;">Tự cập nhật mỗi 7 giây · Giảm tần suất khi tab ẩn (45 giây).</p>
+
+        <div class="two-col" style="margin-top:18px;">
+          <div class="panel">
+            <div class="section-heading"><div><p class="eyebrow">QUICK ACTIONS</p><h3>Bắt đầu nhanh V3.0</h3></div></div>
+            <p class="muted small-text">Thiết lập kết nối miễn phí an toàn theo 4 bước chuẩn:</p>
+            <div class="actions" style="margin-top:12px;">
+              <a class="button secondary" href="<%= apiManagerUrl %>" target="_blank" rel="noopener noreferrer">
+                <span>Lấy API Key</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+              <button type="button" class="button" data-nav="connections">⇄ Kết nối OmniRoute</button>
+              <button type="button" class="button secondary" data-nav="models">◈ Chọn auto:free</button>
+              <button type="button" class="button secondary" data-nav="chat">💬 Mở AI Chat</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="section-heading"><div><p class="eyebrow">RUNTIME SNAPSHOT</p><h3>Trạng thái Gateway</h3></div><span id="overview-runtime-badge" class="pill">Đang kiểm tra</span></div>
+            <div class="actions" style="margin-bottom:10px;">
+              <span class="muted small-text">PID: <code id="overview-pid">—</code></span>
+              <span class="muted small-text">Port: <code id="overview-port">—</code></span>
+              <span class="muted small-text">Uptime: <code id="overview-uptime">Chưa xác định</code></span>
+            </div>
+            <div class="actions">
+              <button type="button" class="button small" data-nav="control-center">▷ Điều khiển OpenClaw</button>
+              <button type="button" class="button secondary small" data-nav="logs">≡ Xem Live Logs</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. CONNECTIONS ==================== -->
+      <section class="view-section" id="view-connections" aria-labelledby="connections-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">OMNIROUTE API CONNECTION</p>
+            <h2 id="connections-title">Kết nối OmniRoute &amp; API Key Manager</h2>
+          </div>
+          <span id="conn-badge" class="badge badge-unknown">Chưa kết nối</span>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <form id="omni-form">
+              <div class="form-group">
+                <label for="baseUrl">OmniRoute Base URL <span class="muted small-text">Mặc định: http://127.0.0.1:20128</span></label>
+                <input type="url" id="baseUrl" value="<%= defaultBaseUrl %>" required placeholder="http://127.0.0.1:20128">
+              </div>
+
+              <div class="form-group">
+                <label for="apiKey">
+                  <span>OmniRoute API Key</span>
+                  <a id="get-api-key-btn" class="button secondary small" href="<%= apiManagerUrl %>" target="_blank" rel="noopener noreferrer" title="Mở OmniRoute API Manager trong tab mới">
+                    <span>Lấy API Key</span>
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                  </a>
+                </label>
+                <div class="input-row">
+                  <input type="password" id="apiKey" autocomplete="off" spellcheck="false" placeholder="Dán OmniRoute API Key của bạn vào đây" required>
+                  <button type="button" id="toggle-api-key" class="button secondary small" aria-label="Hiện hoặc ẩn API Key" title="Hiện/ẩn API Key">👁 Hiện</button>
+                  <button type="button" id="paste-api-key" class="button secondary small" aria-label="Dán API Key từ clipboard" title="Dán từ clipboard">📋 Dán</button>
+                </div>
+                <p id="api-key-validation" class="muted small-text" style="margin:6px 0 0;" aria-live="polite">
+                  API Key chỉ giữ tạm trong RAM của phiên này, không lưu vào localStorage, sessionStorage, URL hay log.
+                </p>
+              </div>
+
+              <div class="actions">
+                <button id="check" class="button" type="submit">✓ Kiểm tra kết nối &amp; tải model</button>
+                <button id="goto-models-after-check" class="button secondary" type="button" data-nav="models" hidden>◈ Sang bộ chọn Model →</button>
+              </div>
+            </form>
+
+            <div id="connection-status" class="notice" aria-live="polite" hidden></div>
+            <details id="connection-details" class="technical" hidden><summary>Chi tiết kỹ thuật</summary><code id="connection-code"></code></details>
+          </div>
+
+          <div class="panel">
+            <h3>Hướng dẫn lấy OmniRoute API Key</h3>
+            <ol class="small-text" style="padding-left:18px; margin:10px 0 14px;">
+              <li>Bảo đảm <strong>OmniRoute</strong> đang chạy tại <code>http://localhost:20128</code>.</li>
+              <li>Bấm nút <strong>Lấy API Key</strong> để mở thẳng <code><%= apiManagerUrl %></code> trên tab mới (không làm mất dữ liệu bạn đang nhập).</li>
+              <li>Tạo hoặc sao chép khóa API từ bảng điều khiển OmniRoute API Manager.</li>
+              <li>Quay lại Bridge, bấm nút <strong>📋 Dán</strong> rồi chọn <strong>Kiểm tra kết nối &amp; tải model</strong>.</li>
+            </ol>
+            <div class="notice warn">
+              <strong>Phân biệt hai loại khóa quan trọng:</strong>
+              <span class="notice-guidance">• <strong>OmniRoute API Key:</strong> dùng tại ô bên trái để Bridge/OpenClaw gọi API model qua OmniRoute.<br>• <strong>OpenClaw Gateway Token:</strong> dùng riêng cho OpenClaw Gateway (ws://127.0.0.1:18789), không nhập vào ô OmniRoute API Key.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" id="model-section" hidden>
+          <div class="section-heading">
+            <div><p class="eyebrow">QUICK OPENCLAW APPLY</p><h3>Áp dụng nhanh model vào OpenClaw</h3></div>
+            <button type="button" class="button secondary small" data-nav="models">Mở bộ chọn Model nâng cao</button>
+          </div>
+          <div class="form-group">
+            <label for="model-select">Model đang chọn</label>
+            <select id="model-select"></select>
+          </div>
+          <p id="quick-model-mapping" class="muted small-text"></p>
+          <div class="actions" style="margin-top:10px;">
+            <label class="checkbox"><input id="restart-after" type="checkbox"> Restart OpenClaw sau khi áp dụng</label>
+          </div>
+          <div class="actions" style="margin-top:12px;">
+            <button id="configure" class="button" type="button">💾 Áp dụng cấu hình OpenClaw</button>
+          </div>
+          <p id="config-status" class="action-status" aria-live="polite"></p>
+          <details class="setup-help">
+            <summary>Kiểm tra nhanh model trực tiếp qua OmniRoute</summary>
+            <p class="small-text">Phép thử gọi trực tiếp <code>/v1/chat/completions</code>. Nếu Strict Free Mode đang bật, Bridge sẽ cảnh báo trước khi thử model trả phí hoặc chưa xác minh giá.</p>
+            <div class="input-row" style="margin-top:8px;">
+              <input type="text" id="chat-prompt" placeholder="Ví dụ: Xin chào, trả lời ngắn gọn trong 1 câu." value="Xin chào, hãy trả lời OK.">
+              <button id="test" class="button secondary" type="button">▷ Gửi phép thử model</button>
+            </div>
+            <pre id="chat-result" class="terminal" style="min-height:70px; max-height:180px;" aria-live="polite"></pre>
+          </details>
+        </div>
+      </section>
+
+      <!-- ==================== 3. OPENCLAW CONTROL CENTER ==================== -->
+      <section class="view-section" id="view-control-center" aria-labelledby="runtime-title">
+        <div class="panel" id="runtime">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">RUNTIME CONTROL</p>
+              <h2 id="runtime-title">OpenClaw Gateway Control Center</h2>
+            </div>
+            <span id="runtime-badge" class="pill">Đang kiểm tra</span>
+          </div>
+
+          <dl class="runtime-metrics">
+            <div><dt>PROCESS ID</dt><dd id="detail-pid">—</dd></div>
+            <div><dt>GATEWAY PORT</dt><dd id="detail-port">—</dd></div>
+            <div><dt>CLI VERSION</dt><dd id="detail-version">—</dd></div>
+            <div><dt>UPTIME</dt><dd id="detail-uptime">Chưa xác định</dd></div>
+            <div><dt>ACTIVE MODEL</dt><dd id="detail-model">—</dd></div>
+          </dl>
+
+          <div class="config-path">
+            <span>CONFIG PATH</span>
+            <code id="config-path">Chưa xác định</code>
+          </div>
+
+          <div class="section-heading" style="margin-bottom:0;">
+            <div class="actions">
+              <button class="button" data-runtime="start" type="button">▷ Start OpenClaw</button>
+              <button class="button secondary" data-runtime="restart" type="button">↻ Restart</button>
+              <button class="button danger" data-runtime="stop" type="button">□ Stop</button>
+              <button class="button secondary" id="runtime-refresh-btn" type="button">↻ Refresh Status</button>
+            </div>
+            <span class="muted small-text">Gateway service · Windows 10 / 11 (không kill tiến trình ngoài OpenClaw)</span>
+          </div>
+
+          <div id="runtime-status" class="action-status" role="status" aria-live="polite"></div>
+          <details id="runtime-details" class="technical" hidden><summary>Chi tiết kỹ thuật</summary><code id="runtime-code"></code></details>
+          <details class="setup-help">
+            <summary>Hướng dẫn khi chưa có Gateway service hoặc cấu hình lỗi</summary>
+            <p>Cài đặt và khởi tạo cấu hình bằng <code>openclaw.cmd onboard</code>, kiểm tra bằng <code>openclaw.cmd config validate</code> hoặc <code>openclaw.cmd doctor --fix</code>, và cài service bằng <code>openclaw.cmd gateway install</code>.</p>
+          </details>
+        </div>
+
+        <div class="panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CONFIGURATION SAFETY</p>
+              <h3>Bản sao lưu &amp; khôi phục cấu hình (Backup / Rollback)</h3>
+            </div>
+            <button type="button" id="refresh-backups-btn" class="button secondary small">↻ Tải danh sách backup</button>
+          </div>
+          <p class="muted small-text">Mỗi lần Bridge cập nhật cấu hình OpenClaw, bản gốc được sao lưu nguyên vẹn (<code>.bak</code>), xác thực trước &amp; sau khi ghi và tự động rollback nếu có lỗi.</p>
+          <div id="backups-container" style="margin-top:12px;">
+            <div class="empty-state">Bấm “Tải danh sách backup” để xem các bản sao lưu cấu hình OpenClaw hiện có.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 4. OMNIROUTE MODELS ==================== -->
+      <section class="view-section" id="view-models" aria-labelledby="models-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">AUTO FREE MODEL SYSTEM</p>
+            <h2 id="models-title">OmniRoute Models &amp; Strict Free Routing</h2>
+          </div>
+          <div class="actions">
+            <button type="button" id="refresh-models-btn" class="button secondary small">↻ Refresh Models</button>
+            <button type="button" id="apply-selected-model-btn" class="button small" disabled>💾 Áp dụng vào OpenClaw</button>
+            <button type="button" id="test-selected-model-btn" class="button secondary small" disabled>▷ Test Model</button>
+          </div>
+        </div>
+
+        <div id="models-strict-banner" class="notice good">
+          <strong>Strict Free Mode đang bật:</strong> Ưu tiên <code>auto:free</code> và các model đã được xác minh miễn phí từ metadata. Không tự động fallback sang model trả phí và không đoán miễn phí theo tên.
+        </div>
+
+        <div class="panel" style="margin-top:16px;">
+          <div class="model-filters">
+            <input type="search" id="model-search" placeholder="Tìm kiếm model theo ID, provider, tier…">
+            <select id="model-provider-filter" aria-label="Lọc theo provider">
+              <option value="all">Tất cả Provider</option>
+            </select>
+            <label class="checkbox"><input type="checkbox" id="model-free-only"> Chỉ hiện Free / Free Tier</label>
+            <span id="models-count" class="muted small-text">0 models</span>
+          </div>
+
+          <div id="selected-model-bar" class="notice" hidden>
+            <strong>Đang chọn:</strong> <code id="selected-model-label">—</code>
+            <span id="selected-model-tier-badge" class="badge"></span>
+            <span id="selected-model-note" class="notice-guidance"></span>
+          </div>
+
+          <!-- Group 1: Automatic Routing -->
+          <div class="model-group-title">
+            <span>1. Automatic Routing (Strict Free First)</span>
+            <span class="muted small-text">auto:free luôn hiển thị trạng thái xác minh thực tế</span>
+          </div>
+          <div id="auto-routes-grid" class="model-grid">
+            <div class="empty-state">Kết nối OmniRoute ở mục Connections hoặc bấm Refresh Models để kiểm tra khả năng định tuyến tự động.</div>
+          </div>
+
+          <!-- Group 2: Verified Free Models -->
+          <div class="model-group-title">
+            <span>2. Free Models (Đã xác minh từ metadata)</span>
+            <span id="free-models-count" class="muted small-text">0 models</span>
+          </div>
+          <div id="free-models-grid" class="model-grid">
+            <div class="empty-state">Chưa có danh sách model miễn phí đã xác minh.</div>
+          </div>
+
+          <!-- Group 3: All Models -->
+          <div class="model-group-title">
+            <span>3. All Models (Danh mục đầy đủ từ GET /v1/models)</span>
+            <span id="all-models-count" class="muted small-text">0 models</span>
+          </div>
+          <div id="all-models-grid" class="model-grid">
+            <div class="empty-state">Hãy kết nối OmniRoute và tải danh sách model.</div>
+          </div>
+
+          <!-- Group 4: Custom Model -->
+          <div class="model-group-title">
+            <span>4. Custom Model (Nhập thủ công &amp; kiểm tra trước khi áp dụng)</span>
+          </div>
+          <div class="input-row">
+            <input type="text" id="custom-model-input" placeholder="Nhập model ID thủ công (ví dụ: openrouter/qwen/qwen3-coder:free)">
+            <button type="button" id="validate-custom-model-btn" class="button secondary">✓ Kiểm tra Model</button>
+            <button type="button" id="select-custom-model-btn" class="button" disabled>Chọn model này</button>
+          </div>
+          <p id="custom-model-status" class="muted small-text" style="margin-top:8px;"></p>
+        </div>
+
+        <div class="panel">
+          <div class="section-heading">
+            <div><p class="eyebrow">PROVIDER STATUS</p><h3>Trạng thái Provider (Read-only Catalog)</h3></div>
+            <span class="muted small-text">Không gửi inference test hàng loạt</span>
+          </div>
+          <div id="provider-status-container">
+            <div class="empty-state">Chưa có dữ liệu provider. Hãy tải danh mục model từ OmniRoute.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 5. AI CHAT ==================== -->
+      <section class="view-section" id="view-chat" aria-labelledby="chat-title">
+        <div class="chat-layout">
+          <aside class="chat-sidebar" aria-label="Danh sách hội thoại">
+            <div class="actions" style="justify-content:space-between;">
+              <strong id="chat-title">Hội thoại AI</strong>
+              <button type="button" id="new-chat-btn" class="button small">+ Mới</button>
+            </div>
+            <div class="chat-list" id="chat-list">
+              <div class="empty-state small-text">Chưa có hội thoại nào.</div>
+            </div>
+            <div class="actions" style="justify-content:space-between; border-top:1px solid var(--border); padding-top:10px;">
+              <button type="button" id="clear-chats-btn" class="button ghost small">Xóa tất cả</button>
+            </div>
+          </aside>
+
+          <div class="chat-main">
+            <div class="chat-header">
+              <div class="actions" style="min-width:0;">
+                <strong id="chat-active-title">Chưa chọn hội thoại</strong>
+                <button type="button" id="rename-chat-btn" class="button ghost small" title="Đổi tên hội thoại" disabled>✎ Đổi tên</button>
+              </div>
+              <div class="actions">
+                <select id="chat-model-select" aria-label="Chọn model cho AI Chat">
+                  <option value="auto:free">auto:free (Strict Free)</option>
+                </select>
+                <div class="dropdown">
+                  <button type="button" id="export-chat-toggle" class="button secondary small" disabled>⬇ Export</button>
+                  <div id="export-chat-menu" class="dropdown-menu" hidden>
+                    <button type="button" class="dropdown-item" data-export-format="markdown">Xuất Markdown (.md)</button>
+                    <button type="button" class="dropdown-item" data-export-format="json">Xuất JSON (.json)</button>
+                  </div>
+                </div>
+                <button type="button" id="delete-chat-btn" class="button danger small" disabled>Xóa</button>
+              </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages" aria-live="polite">
+              <div class="empty-state">
+                <h3>AI Chat Workspace</h3>
+                <p class="small-text">Trò chuyện trực tiếp qua OmniRoute với streaming, Markdown an toàn và lưu lịch sử cục bộ (không lưu API Key).</p>
+                <p class="small-text">Hãy kết nối OmniRoute ở mục <strong>Connections</strong> rồi bấm <strong>+ Mới</strong> để bắt đầu.</p>
+              </div>
+            </div>
+
+            <div class="chat-composer">
+              <div id="chat-stream-status" class="muted small-text"></div>
+              <div class="chat-composer-row">
+                <textarea id="chat-input" rows="2" placeholder="Nhập prompt của bạn… (Enter để gửi, Shift+Enter để xuống dòng)"></textarea>
+                <div class="actions" style="flex-direction:column;">
+                  <button type="button" id="chat-send-btn" class="button">Gửi ↵</button>
+                  <button type="button" id="chat-stop-btn" class="button danger small" hidden>□ Dừng</button>
+                </div>
+              </div>
+              <div class="actions" style="justify-content:space-between;">
+                <span class="muted small-text">Markdown an toàn (chống XSS) · Lịch sử lưu cục bộ không chứa API Key.</span>
+                <button type="button" id="chat-regenerate-btn" class="button ghost small" disabled>↻ Tạo lại phản hồi cuối</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 6. AGENT WORKSPACE ==================== -->
+      <section class="view-section" id="view-agents" aria-labelledby="agents-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">OPENCLAW AGENT WORKSPACE</p>
+            <h2 id="agents-title">Quản lý Agent &amp; Tác vụ OpenClaw</h2>
+          </div>
+          <div class="actions">
+            <button type="button" id="refresh-agents-btn" class="button secondary small">↻ Làm mới Agent</button>
+            <button type="button" id="clear-agent-tasks-btn" class="button ghost small">Xóa lịch sử tác vụ</button>
+          </div>
+        </div>
+
+        <div class="stats-grid" style="margin-bottom:18px;">
+          <article class="status-card"><div class="card-top"><span>Agent khả dụng</span></div><strong id="agent-stat-total">0</strong><span class="muted small-text">Từ openclaw agents list</span></article>
+          <article class="status-card"><div class="card-top"><span>Đang chạy</span></div><strong id="agent-stat-running">0</strong><span class="muted small-text">Running tasks</span></article>
+          <article class="status-card"><div class="card-top"><span>Hoàn thành</span></div><strong id="agent-stat-completed" class="good">0</strong><span class="muted small-text">Completed tasks</span></article>
+          <article class="status-card"><div class="card-top"><span>Thất bại / Đã dừng</span></div><strong id="agent-stat-failed" class="warn">0</strong><span class="muted small-text">Failed / Stopped</span></article>
+        </div>
+
+        <div class="two-col">
+          <div class="panel">
+            <h3>Danh sách Agent thực tế từ OpenClaw</h3>
+            <p id="agents-status-note" class="muted small-text" style="margin-top:6px;">Đang tải dữ liệu thực tế từ OpenClaw CLI…</p>
+            <div id="agents-list-container" style="margin-top:12px;"></div>
+
+            <h3 style="margin-top:20px;">Automations / Cron</h3>
+            <p id="automations-status-note" class="muted small-text" style="margin-top:6px;"></p>
+            <div id="automations-list-container" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="panel">
+            <h3>Tạo &amp; Chạy Tác vụ Agent</h3>
+            <p class="muted small-text">Thực thi qua lệnh chính thức <code>openclaw agent</code>. Hành động có rủi ro (xóa file, ghi đè, lệnh hệ thống, gửi ra ngoài, đổi cấu hình, model trả phí) sẽ mở hộp thoại xác nhận quyền trước khi chạy.</p>
+            <form id="agent-task-form" style="margin-top:12px;">
+              <div class="form-group">
+                <label for="agent-select">Chọn Agent</label>
+                <select id="agent-select"><option value="main">main</option></select>
+              </div>
+              <div class="form-group">
+                <label for="agent-model-override">Model override (tùy chọn)</label>
+                <input type="text" id="agent-model-override" placeholder="Để trống để dùng model mặc định của Agent">
+              </div>
+              <div class="form-group">
+                <label for="agent-task-prompt">Yêu cầu tác vụ (Task Prompt)</label>
+                <textarea id="agent-task-prompt" placeholder="Ví dụ: Tóm tắt trạng thái hệ thống và kiểm tra cấu hình hiện tại…" required></textarea>
+              </div>
+              <div class="actions" style="justify-content:space-between;">
+                <label class="checkbox"><input type="checkbox" id="agent-task-local"> Chạy nhúng cục bộ (<code>--local</code>)</label>
+                <button type="submit" id="run-agent-task-btn" class="button">▷ Run Task</button>
+              </div>
+            </form>
+            <div id="agent-task-notice" class="notice" hidden></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Lịch sử, Log &amp; Kết quả Tác vụ</h3>
+          <div id="agent-tasks-container" style="margin-top:12px;">
+            <div class="empty-state">Chưa có tác vụ nào được chạy trong phiên này.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 7. USAGE & COST ==================== -->
+      <section class="view-section" id="view-usage" aria-labelledby="usage-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">FREE USAGE &amp; COST PROTECTION</p>
+            <h2 id="usage-title">Usage &amp; Cost Dashboard</h2>
+          </div>
+          <div class="actions">
+            <button type="button" id="refresh-usage-btn" class="button secondary small">↻ Làm mới thống kê</button>
+            <button type="button" id="clear-usage-btn" class="button ghost small">Xóa lịch sử thống kê cục bộ</button>
+          </div>
+        </div>
+
+        <div id="usage-cost-banner" class="notice good">
+          <strong>Cost Protection:</strong> Strict Free Mode đang bật — mọi yêu cầu sang model trả phí hoặc chưa xác minh giá đều bị chặn cho đến khi bạn xác nhận thủ công.
+        </div>
+
+        <div class="stats-grid" style="margin-top:16px;">
+          <article class="status-card"><div class="card-top"><span>Tổng Request</span></div><strong id="usage-total-req">0</strong><span id="usage-req-breakdown" class="muted small-text">0 thành công · 0 thất bại</span></article>
+          <article class="status-card"><div class="card-top"><span>Total Tokens</span></div><strong id="usage-total-tokens">Not Available</strong><span id="usage-io-tokens" class="muted small-text">Input: Not Available · Output: Not Available</span></article>
+          <article class="status-card"><div class="card-top"><span>Estimated Cost</span></div><strong id="usage-est-cost">Not Available</strong><span class="muted small-text">Chỉ tính khi API cung cấp giá thực</span></article>
+          <article class="status-card"><div class="card-top"><span>Free Quota Remaining</span></div><strong id="usage-free-quota">Not Available</strong><span id="usage-free-quota-note" class="muted small-text">Phụ thuộc API provider</span></article>
+        </div>
+
+        <div class="panel" style="margin-top:18px;">
+          <h3>Thống kê theo Model &amp; Provider (Dữ liệu thực qua Bridge)</h3>
+          <div id="usage-model-table" style="margin-top:12px;">
+            <div class="empty-state">Chưa có request nào được ghi nhận. Khi bạn sử dụng AI Chat, Model Test hoặc Agent Workspace, số liệu thực tế sẽ xuất hiện ở đây.</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>OpenClaw Gateway Usage Cost</h3>
+          <div id="openclaw-usage-box" class="muted small-text" style="margin-top:8px;">Đang kiểm tra <code>openclaw gateway usage-cost --json</code>…</div>
+        </div>
+      </section>
+
+      <!-- ==================== 8. LOGS ==================== -->
+      <section class="view-section" id="view-logs" aria-labelledby="logs-title">
+        <div class="panel logs-panel" id="logs-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">OBSERVABILITY</p>
+              <h2 id="logs-title">Live Runtime Logs <span id="log-source" class="pill">Chưa tải</span></h2>
+            </div>
+            <span id="log-updated" class="muted small-text">Chưa cập nhật</span>
+          </div>
+          <div class="log-toolbar">
+            <label for="log-lines" class="small-text">Số dòng <input id="log-lines" type="number" min="1" max="500" value="100"></label>
+            <label class="checkbox"><input id="log-autoscroll" type="checkbox" checked> Tự cuộn xuống</label>
+            <label class="checkbox"><input id="log-auto-refresh" type="checkbox"> Tự làm mới (Auto-refresh)</label>
+            <button id="logs" class="button secondary small" type="button" style="margin-left:auto;">↻ Làm mới logs</button>
+          </div>
+          <div id="log-status" role="status" class="muted small-text">Tải tối đa 500 dòng. Thông tin xác thực (API Key, Gateway Token, Bearer/Basic, PEM) được che (redacted) trước khi gửi tới trình duyệt.</div>
+          <details id="log-details" class="technical" hidden><summary>Chi tiết kỹ thuật</summary><code id="log-code"></code></details>
+          <pre id="log-output" class="terminal" tabindex="0" aria-label="Nội dung runtime logs">Chọn “Làm mới logs” để đọc log OpenClaw hoặc log thao tác của Bridge.</pre>
+        </div>
+      </section>
+
+      <!-- ==================== 9. SETTINGS ==================== -->
+      <section class="view-section" id="view-settings" aria-labelledby="settings-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">PREFERENCES &amp; COST PROTECTION</p>
+            <h2 id="settings-title">Settings</h2>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Giao diện (Theme)</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Chế độ màu hiển thị</strong>
+              <p class="muted small-text" style="margin:4px 0 0;">Mặc định sử dụng Dark Mode. Tùy chọn chỉ lưu tên theme trong <code>localStorage</code>, không lưu thông tin nhạy cảm.</p>
+            </div>
+            <div class="theme-switcher" role="group" aria-label="Cài đặt theme">
+              <button type="button" class="theme-btn" data-theme-set="dark">☾ Dark</button>
+              <button type="button" class="theme-btn" data-theme-set="light">☀ Light</button>
+              <button type="button" class="theme-btn" data-theme-set="system">◐ System</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Bảo vệ chi phí &amp; Quyền thực thi</h3>
+          <div class="setting-row">
+            <div>
+              <strong>Strict Free Mode (Khuyến nghị)</strong>
+              <p class="muted small-text" style="margin:4px 0 0;">Chặn tự động fallback sang model trả phí và yêu cầu xác nhận trước khi dùng model trả phí hoặc chưa xác minh giá.</p>
+            </div>
+            <label class="checkbox"><input type="checkbox" id="setting-strict-free" checked> Bật</label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Xác nhận hành động nhạy cảm của Agent</strong>
+              <p class="muted small-text" style="margin:4px 0 0;">Yêu cầu hộp thoại xác nhận khi tác vụ Agent đề cập xóa file, ghi đè dữ liệu, chạy lệnh hệ thống hoặc đổi cấu hình.</p>
+            </div>
+            <label class="checkbox"><input type="checkbox" id="setting-confirm-actions" checked> Bật</label>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <strong>Tự động làm mới System Health</strong>
+              <p class="muted small-text" style="margin:4px 0 0;">Tự kiểm tra sức khỏe hệ thống mỗi 7 giây (45 giây khi ẩn tab).</p>
+            </div>
+            <label class="checkbox"><input type="checkbox" id="setting-auto-health" checked> Bật</label>
+          </div>
+
+          <div class="setting-row">
+            <div style="flex:1; max-width:460px;">
+              <label for="setting-default-base-url" style="font-weight:600; display:block; margin-bottom:4px;">OmniRoute Base URL mặc định</label>
+              <input type="url" id="setting-default-base-url" value="<%= defaultBaseUrl %>">
+            </div>
+            <button type="button" id="save-settings-btn" class="button">💾 Lưu cài đặt</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Quản lý dữ liệu cục bộ</h3>
+          <p class="muted small-text">Dữ liệu hội thoại, lịch sử tác vụ và thống kê sử dụng được lưu cục bộ trong thư mục <code>data/</code> (không chứa API key hay Gateway token).</p>
+          <div class="actions" style="margin-top:12px;">
+            <button type="button" id="settings-clear-chats" class="button danger small">Xóa toàn bộ lịch sử AI Chat</button>
+            <button type="button" id="settings-clear-usage" class="button danger small">Xóa thống kê Usage</button>
+            <button type="button" id="settings-clear-tasks" class="button danger small">Xóa lịch sử Agent Tasks</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="page-footer">
+      <span>OpenClaw × OmniRoute Bridge V3.0 — AI Personal Control Center</span>
+      <span>Local-first · Strict Free Mode · Windows 10/11</span>
+    </footer>
+  </div>
+</div>
+
+<!-- Accessible Confirmation / Prompt Modal -->
+<div class="modal-backdrop" id="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <h3 id="modal-title">Xác nhận</h3>
+    <div class="modal-body" id="modal-body"></div>
+    <div id="modal-input-wrap" class="form-group" hidden>
+      <input type="text" id="modal-input" autocomplete="off">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="button secondary" id="modal-cancel">Hủy</button>
+      <button type="button" class="button" id="modal-confirm">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div class="toast-container" id="toast-container" aria-live="polite" role="status"></div>
+</body>
+</html>
